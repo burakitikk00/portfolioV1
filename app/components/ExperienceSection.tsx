@@ -29,7 +29,7 @@ const EXPERIENCES = [
         text: "Üretim ve malzeme yönetimi ERP modüllerinin iş akışlarını analiz ettim. Son kullanıcı adaptasyonunu hızlandırmak ve operasyonel hataları azaltmak için uygulamalı eğitim videoları hazırladım.",
       },
     ],
-    tags: ["Node.js", "MS SQL Server", "T-SQL", "ERP"],
+    tags: ["Node.js", "C#", ".NET", "MS SQL Server", "T-SQL", "EF Core Migrations", "ERP"],
   },
   {
     company: "SUFFATECH",

@@ -580,8 +580,10 @@ export default function WhatIHelpSection() {
               "Zustand",
               "Git / GitHub",
               "C#",
+              ".NET",
               "asp.net core",
               "EF Core",
+              "EF Core Migrations",
               "ASP.NET"
             ].map((tech) => (
               <span
