@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useRef, type KeyboardEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Github } from "lucide-react";
+import { ExternalLink, Github, Play, X } from "lucide-react";
 import Image from "next/image";
 
 interface ProjectItem {
@@ -15,6 +15,11 @@ interface ProjectItem {
   description: string;
   tags: string[];
   image: string;
+  demo?: {
+    video: string;
+    imageAlt: string;
+    panelImage: string;
+  };
   badge: string;
   award: string;
   dotColor: string;
@@ -52,11 +57,16 @@ const PROJECTS: ProjectItem[] = [
     description:
       ".NET 9, C# 13 ve Windows App SDK (WinUI 3 / MVVM) ile geliştirilmiş profesyonel 60 FPS yerel ekran kaydı ve otomatik zoom düzenleme masaüstü uygulaması. Win32 P/Invoke düşük seviyeli fare/klavye kancaları, akıllı ZoomEngineService (kümeleme tabanlı keyframe zoom), çok kanallı video editörü ve NAudio ile sıfır gecikmeli WASAPI ses kaydı altyapısına sahiptir. (Ayrıca Electron.js/React yedek mimarisi mevcuttur).",
     tags: [".NET 9", "C# 13", "WinUI 3", "FFmpeg CLI", "NAudio", "Win32 P/Invoke", "MVVM"],
-    image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800&auto=format&fit=crop",
+    image: "/screenpowerpro-blur.webp",
+    demo: {
+      video: "/screenpowerpro-tanitim.mp4",
+      imageAlt: "ScreenPowerPro video düzenleyicisindeki bulanıklaştırma özelliği",
+      panelImage: "/screenpowerpro-kayit-paneli.webp",
+    },
     badge: "Concept 02 / .NET 9 Native",
     award: "Native Windows App • 60 FPS Media Engine",
     dotColor: "bg-[#dfc3a2]",
-    liveUrl: "https://github.com/burakitikk00/ScreenPowerPro",
+    liveUrl: null,
     githubUrl: "https://github.com/burakitikk00/ScreenPowerPro",
     summary: "WinUI 3 & .NET 9 ile 60 FPS ekran kaydı, cluster tabanlı ZoomEngine, Win32 kancaları ve WASAPI ses motoru.",
   },
@@ -146,6 +156,8 @@ export default function ProjectSliderSection() {
   currentSlideRef.current = currentSlide;
 
   const isTransitioningRef = useRef(false);
+  const demoDialogRef = useRef<HTMLDialogElement>(null);
+  const demoVideoRef = useRef<HTMLVideoElement>(null);
 
   /**
    * Internal scroll delta handler:
@@ -154,6 +166,7 @@ export default function ProjectSliderSection() {
    */
   const handleScrollDelta = useCallback(
     (delta: number): boolean => {
+      if (demoDialogRef.current?.open) return true;
       if (isTransitioningRef.current) return true; // Consume event while animation runs
 
       const curr = currentSlideRef.current;
@@ -198,6 +211,7 @@ export default function ProjectSliderSection() {
 
     // Capture-phase wheel listener for extra safety
     const handleWheelCapture = (e: WheelEvent) => {
+      if (demoDialogRef.current?.open) return;
       if (Math.abs(e.deltaY) < 20) return;
       const d = e.deltaY > 0 ? 1 : -1;
       const handled = handleScrollDelta(d);
@@ -239,6 +253,37 @@ export default function ProjectSliderSection() {
   };
 
   const project = PROJECTS[currentSlide];
+  const { demo } = project;
+  const DemoTrigger = demo ? "button" : "a";
+  const primaryActionClass = "inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#dfc3a2] text-black font-semibold text-[10px] sm:text-xs tracking-wider uppercase hover:bg-white transition-all shadow-md group whitespace-nowrap";
+
+  const openDemo = () => {
+    demoDialogRef.current?.showModal();
+    void demoVideoRef.current?.play().catch(() => {
+      // The native play control remains available if the browser blocks playback.
+    });
+  };
+
+  const demoTriggerProps = {
+    type: "button" as const,
+    "aria-haspopup": "dialog" as const,
+    onClick: openDemo,
+    onKeyDown: (event: KeyboardEvent) => {
+      if (event.key === " ") event.stopPropagation();
+    },
+  };
+
+  const closeDemo = () => {
+    demoDialogRef.current?.close();
+  };
+
+  const resetDemo = () => {
+    const video = demoVideoRef.current;
+    if (video) {
+      video.pause();
+      video.currentTime = 0;
+    }
+  };
 
   return (
     <section
@@ -320,18 +365,22 @@ export default function ProjectSliderSection() {
                 <div className="lg:hidden w-full flex items-center justify-center my-1">
                   <div className="relative w-full max-w-[260px] sm:max-w-[320px] aspect-[16/9] rounded-xl overflow-hidden border border-white/10 shadow-xl bg-neutral-900">
                     <Image
-                      alt={project.title}
-                      className="w-full h-full object-cover filter brightness-95 contrast-115"
+                      alt={demo?.imageAlt ?? project.title}
+                      className={demo ? "object-contain" : "w-full h-full object-cover filter brightness-95 contrast-115"}
                       src={project.image}
                       fill
                       sizes="(max-width: 640px) 260px, 320px"
                       priority={currentSlide === 0}
                       loading={currentSlide === 0 ? "eager" : "lazy"}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none"></div>
-                    <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded text-[8.5px] font-mono uppercase tracking-wider text-neutral-300 border border-white/10 z-10">
-                      {project.badge}
-                    </div>
+                    {!demo && (
+                      <>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
+                        <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded text-[8.5px] font-mono uppercase tracking-wider text-neutral-300 border border-white/10 z-10">
+                          {project.badge}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -364,12 +413,20 @@ export default function ProjectSliderSection() {
 
                   {/* Direct Action Links */}
                   <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3 pt-1.5 sm:pt-4">
-                    {project.liveUrl && (
+                    {demo ? (
+                      <button
+                        {...demoTriggerProps}
+                        className={primaryActionClass}
+                      >
+                        <span>Tanıtımı Aç</span>
+                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    ) : project.liveUrl && (
                       <a
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#dfc3a2] text-black font-semibold text-[10px] sm:text-xs tracking-wider uppercase hover:bg-white transition-all shadow-md group whitespace-nowrap"
+                        className={primaryActionClass}
                       >
                         <span>Canlı Siteyi Aç</span>
                         <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -391,23 +448,24 @@ export default function ProjectSliderSection() {
 
                 {/* Right Column: Visual Artwork Preview Banner (Desktop only) */}
                 <div className="hidden lg:flex lg:col-span-5 relative items-center justify-center">
-                  <div className="relative w-full max-w-[360px] aspect-[4/3] rounded-xl overflow-hidden border border-white/10 shadow-2xl group bg-neutral-900">
+                  <div className={`relative w-full rounded-xl overflow-hidden border border-white/10 shadow-2xl group bg-neutral-900 ${demo ? "max-w-[480px] aspect-video" : "max-w-[360px] aspect-[4/3]"}`}>
                     <Image
-                      alt={project.title}
-                      className="w-full h-full object-cover filter brightness-95 contrast-115 group-hover:scale-105 transition-all duration-700"
+                      alt={demo?.imageAlt ?? project.title}
+                      className={demo ? "object-contain" : "w-full h-full object-cover filter brightness-95 contrast-115 group-hover:scale-105 transition-all duration-700"}
                       src={project.image}
                       fill
-                      sizes="(max-width: 1024px) 100vw, 360px"
+                      sizes={demo ? "480px" : "(max-width: 1024px) 100vw, 360px"}
                       priority={currentSlide === 0}
                       loading={currentSlide === 0 ? "eager" : "lazy"}
                     />
-                    {/* Stylized vignette overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none"></div>
-
-                    {/* Minimal Inner Badge */}
-                    <div className="absolute top-2.5 left-2.5 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider text-neutral-300 border border-white/10 z-10">
-                      {project.badge}
-                    </div>
+                    {!demo && (
+                      <>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
+                        <div className="absolute top-2.5 left-2.5 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider text-neutral-300 border border-white/10 z-10">
+                          {project.badge}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -422,15 +480,16 @@ export default function ProjectSliderSection() {
           </AnimatePresence>
 
           {/* Rotating Circular Badge ('• LIVE DEMO • VIEW MASTERPIECE ↗') */}
-          <a
-            aria-label="Projeyi Canlı İncele"
-            href={project.liveUrl || project.githubUrl || "#"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="absolute bottom-2.5 right-2.5 sm:bottom-6 sm:right-6 lg:bottom-9 lg:right-9 z-30 group flex items-center justify-center w-16 h-16 sm:w-24 sm:h-24 md:w-32 md:h-32 transition-transform duration-300 hover:scale-110 focus:outline-none"
+          <DemoTrigger
+            aria-label={demo ? "Tanıtımı Aç" : "Projeyi Canlı İncele"}
+            {...(demo
+              ? demoTriggerProps
+              : { href: project.liveUrl || project.githubUrl || "#", target: "_blank", rel: "noopener noreferrer" })}
+            className={`absolute bottom-2.5 right-2.5 sm:bottom-6 sm:right-6 lg:bottom-9 lg:right-9 z-30 group flex items-center justify-center w-16 h-16 sm:w-24 sm:h-24 md:w-32 md:h-32 transition-transform duration-300 hover:scale-110 ${demo ? "rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfc3a2]" : "focus:outline-none"}`}
           >
             {/* Outer Rotating SVG Text */}
             <svg
+              aria-hidden="true"
               className="w-full h-full animate-spin-slow origin-center"
               viewBox="0 0 100 100"
               fill="none"
@@ -443,14 +502,14 @@ export default function ProjectSliderSection() {
               </defs>
               <text fill="#dfc3a2" fontFamily="monospace" fontSize="8.8" fontWeight="bold" letterSpacing="2.4">
                 <textPath href="#circlePath" startOffset="0%">
-                  • LIVE DEMO • VIEW MASTERPIECE ↗
+                  {demo ? "• SCREENPOWERPRO • TANITIMI AÇ" : "• LIVE DEMO • VIEW MASTERPIECE ↗"}
                 </textPath>
               </text>
             </svg>
 
             {/* Inner Core Button with Diagonal Arrow */}
             <div className="absolute inset-0 m-auto w-7 h-7 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white text-black flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.3)] group-hover:bg-[#dfc3a2] transition-colors duration-300">
-              <svg
+              {demo ? <Play className="w-3.5 h-3.5 md:w-5 md:h-5" aria-hidden="true" /> : <svg
                 className="w-3.5 h-3.5 md:w-5 md:h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 fill="none"
                 stroke="currentColor"
@@ -458,9 +517,9 @@ export default function ProjectSliderSection() {
                 viewBox="0 0 24 24"
               >
                 <path d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              </svg>}
             </div>
-          </a>
+          </DemoTrigger>
         </div>
 
         {/* Footer Navigation Bar (NO prev/next buttons, scroll driven) */}
@@ -507,6 +566,56 @@ export default function ProjectSliderSection() {
           </div>
         </div>
       </div>
+      {demo && (
+        <dialog
+          ref={demoDialogRef}
+          aria-labelledby="project-demo-title"
+          onClose={resetDemo}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeDemo();
+          }}
+          onKeyDown={(event) => event.stopPropagation()}
+          onTouchStart={(event) => event.stopPropagation()}
+          className="fixed inset-0 m-auto w-[calc(100%-1.5rem)] max-w-4xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl border border-neutral-700 bg-neutral-950 p-0 text-neutral-200 shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+        >
+          <div className="p-3 sm:p-5">
+            <div className="mb-3 flex items-center justify-between gap-4">
+              <h3 id="project-demo-title" className="text-base font-semibold text-white sm:text-xl">
+                {project.title} Tanıtımı
+              </h3>
+              <button
+                type="button"
+                aria-label="Tanıtımı kapat"
+                onClick={closeDemo}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-neutral-700 hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfc3a2]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <video
+              ref={demoVideoRef}
+              src={demo.video}
+              poster={project.image}
+              aria-label={`${project.title} tanıtım videosu`}
+              controls
+              playsInline
+              preload="none"
+              className="mx-auto aspect-video max-h-[64dvh] w-full rounded-xl bg-black"
+            />
+            <figure className="mt-4">
+              <figcaption className="mb-2 text-sm text-neutral-300">Kayıt paneli</figcaption>
+              <Image
+                src={demo.panelImage}
+                alt="ScreenPowerPro kayıt panelindeki ekran, bölge, pencere ve telefon kaydı seçenekleri"
+                width={1140}
+                height={302}
+                sizes="(max-width: 920px) 100vw, 860px"
+                className="h-auto w-full rounded-xl border border-white/10"
+              />
+            </figure>
+          </div>
+        </dialog>
+      )}
     </section>
   );
 }
