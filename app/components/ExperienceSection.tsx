@@ -5,6 +5,33 @@ import Image from "next/image";
 
 const EXPERIENCES = [
   {
+    company: "GÖKRAİL",
+    role: "Yazılım Geliştirme ve ERP",
+    date: "Ekim 2026 – Aralık 2026 (2 ay)",
+    url: "https://gokrail.com/",
+    logo: "/gokrail.webp",
+    isCustomLogo: false,
+    wideLogo: true,
+    details: [
+      {
+        text: "Node.js ile içerik yönetim paneline sahip bir web sitesi geliştirdim.",
+      },
+      {
+        title: "Endüstriyel Tüp Takip Sistemi",
+        text: "Saha ve üretim operasyonlarındaki envanter hareketlerini anlık izlemek amacıyla Endüstriyel Tüp Takip Sistemini uçtan uca geliştirip canlıya aldım. Manuel takip hatalarını ortadan kaldırarak süreç izlenebilirliği sağladım.",
+      },
+      {
+        title: "Veritabanı Operasyonları (MS SQL Server)",
+        text: "Karmaşık T-SQL sorguları ve transaction yönetimi kullanarak yüksek hacimli toplu veri güncellemeleri (bulk update) ve veri bütünlüğü iyileştirmeleri gerçekleştirdim.",
+      },
+      {
+        title: "ERP Süreç Analizi ve Eğitim",
+        text: "Üretim ve malzeme yönetimi ERP modüllerinin iş akışlarını analiz ettim. Son kullanıcı adaptasyonunu hızlandırmak ve operasyonel hataları azaltmak için uygulamalı eğitim videoları hazırladım.",
+      },
+    ],
+    tags: ["Node.js", "MS SQL Server", "T-SQL", "ERP"],
+  },
+  {
     company: "SUFFATECH",
     role: "Web Yazılım Geliştirme Stajyeri",
     date: "Haz 2024 - Ağu 2024",
@@ -97,10 +124,10 @@ export default function ExperienceSection() {
                         exp.url ? "cursor-pointer hover:bg-[#14141a]" : ""
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex items-start gap-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex min-w-0 flex-1 basis-56 items-start gap-3 sm:gap-4">
                           {/* Logo container */}
-                          <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center p-2 flex-shrink-0 group-hover:border-[#dfc3a2]/40 transition-colors overflow-hidden relative">
+                          <div className={`h-12 rounded-xl bg-zinc-900 border border-white/10 flex items-center justify-center p-2 shrink-0 group-hover:border-[#dfc3a2]/40 transition-colors overflow-hidden ${exp.wideLogo ? "w-24 sm:w-28" : "w-12"}`}>
                             {exp.isCustomLogo ? (
                               <span className="text-xs font-mono font-bold text-[#dfc3a2]">
                                 {exp.logo}
@@ -108,10 +135,10 @@ export default function ExperienceSection() {
                             ) : (
                               <Image
                                 src={exp.logo}
-                                alt={exp.company}
-                                width={36}
-                                height={36}
-                                className="object-contain filter brightness-110"
+                                alt=""
+                                width={exp.wideLogo ? 320 : 36}
+                                height={exp.wideLogo ? 40 : 36}
+                                className={exp.wideLogo ? "h-auto w-full object-contain" : "object-contain filter brightness-110"}
                               />
                             )}
                           </div>
@@ -122,22 +149,35 @@ export default function ExperienceSection() {
                                 {exp.company}
                               </h3>
                               {exp.url && (
-                                <ArrowUpRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-[#dfc3a2] transition-colors" />
+                                <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 shrink-0 text-zinc-500 group-hover:text-[#dfc3a2] transition-colors" />
                               )}
                             </div>
                             <p className="text-xs sm:text-sm font-medium text-zinc-300 mt-0.5">
                               {exp.role}
                             </p>
-                            <p className="text-xs text-zinc-400 mt-2 leading-relaxed font-sans">
-                              {exp.desc}
-                            </p>
+                            {exp.desc && (
+                              <p className="text-xs text-zinc-400 mt-2 leading-relaxed font-sans">
+                                {exp.desc}
+                              </p>
+                            )}
                           </div>
                         </div>
 
-                        <span className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-zinc-900/90 text-zinc-400 border border-white/5 whitespace-nowrap flex-shrink-0">
+                        <span className="max-w-full text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-zinc-900/90 text-zinc-400 border border-white/5">
                           {exp.date}
                         </span>
                       </div>
+
+                      {exp.details && (
+                        <ul className="mt-4 list-disc space-y-2.5 pl-4 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                          {exp.details.map(({ title, text }) => (
+                            <li key={title ?? text} className="pl-0.5 marker:text-[#dfc3a2]">
+                              {title && <strong className="block font-semibold text-zinc-200">{title}</strong>}
+                              {text}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
 
                       {/* Tag badges */}
                       <div className="mt-4 pt-3.5 border-t border-white/5 flex flex-wrap gap-1.5">
