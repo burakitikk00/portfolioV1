@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef, type KeyboardEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ExternalLink, Github, Play, X } from "lucide-react";
+import { ExternalLink, Play, X } from "lucide-react";
 import Image from "next/image";
 
 interface ProjectItem {
@@ -24,7 +24,6 @@ interface ProjectItem {
   award: string;
   dotColor: string;
   liveUrl: string | null;
-  githubUrl: string | null;
   summary: string;
 }
 
@@ -44,7 +43,6 @@ const PROJECTS: ProjectItem[] = [
     award: "Awarded Full-Stack • Production Ready",
     dotColor: "bg-[#ff3b30]",
     liveUrl: "https://burakitikk00-cantacim-v2.vercel.app/",
-    githubUrl: "https://github.com/burakitikk00/cantacim",
     summary: "SSR mimarisi, 2FA güvenlik, Shopier veri aktarımı, dinamik kupon motoru ve sepet akışları.",
   },
   {
@@ -67,7 +65,6 @@ const PROJECTS: ProjectItem[] = [
     award: "Native Windows App • 60 FPS Media Engine",
     dotColor: "bg-[#dfc3a2]",
     liveUrl: null,
-    githubUrl: "https://github.com/burakitikk00/ScreenPowerPro",
     summary: "WinUI 3 & .NET 9 ile 60 FPS ekran kaydı, cluster tabanlı ZoomEngine, Win32 kancaları ve WASAPI ses motoru.",
   },
   {
@@ -84,8 +81,7 @@ const PROJECTS: ProjectItem[] = [
     badge: "Concept 03 / Architecture",
     award: "Published Architecture • ERP System",
     dotColor: "bg-emerald-500",
-    liveUrl: "https://github.com/burakitikk00/e-ticaret",
-    githubUrl: "https://github.com/burakitikk00/e-ticaret",
+    liveUrl: null,
     summary: "İlişkisel veri mimarisi, dinamik sipariş takibi ve anlık stok senkronizasyonu.",
   },
   {
@@ -102,8 +98,7 @@ const PROJECTS: ProjectItem[] = [
     badge: "Concept 04 / Production",
     award: "Enterprise Ready • Dynamic CMS",
     dotColor: "bg-cyan-400",
-    liveUrl: "https://github.com/burakitikk00/Hastugg",
-    githubUrl: "https://github.com/burakitikk00/Hastugg",
+    liveUrl: "https://hastugg.vercel.app/",
     summary: "Admin panelli dinamik CMS, proje portföyü ve kurumsal tanıtım mimarisi.",
   },
 ];
@@ -432,17 +427,6 @@ export default function ProjectSliderSection() {
                         <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </a>
                     )}
-                    {project.githubUrl && (
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-neutral-900 border border-neutral-700 text-neutral-200 font-medium text-[10px] sm:text-xs tracking-wider uppercase hover:border-[#dfc3a2] hover:text-[#dfc3a2] transition-colors whitespace-nowrap"
-                      >
-                        <Github className="w-3.5 h-3.5" />
-                        <span>GitHub Deposu</span>
-                      </a>
-                    )}
                   </div>
                 </div>
 
@@ -480,46 +464,48 @@ export default function ProjectSliderSection() {
           </AnimatePresence>
 
           {/* Rotating Circular Badge ('• LIVE DEMO • VIEW MASTERPIECE ↗') */}
-          <DemoTrigger
-            aria-label={demo ? "Tanıtımı Aç" : "Projeyi Canlı İncele"}
-            {...(demo
-              ? demoTriggerProps
-              : { href: project.liveUrl || project.githubUrl || "#", target: "_blank", rel: "noopener noreferrer" })}
-            className={`absolute bottom-2.5 right-2.5 sm:bottom-6 sm:right-6 lg:bottom-9 lg:right-9 z-30 group flex items-center justify-center w-16 h-16 sm:w-24 sm:h-24 md:w-32 md:h-32 transition-transform duration-300 hover:scale-110 ${demo ? "rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfc3a2]" : "focus:outline-none"}`}
-          >
-            {/* Outer Rotating SVG Text */}
-            <svg
-              aria-hidden="true"
-              className="w-full h-full animate-spin-slow origin-center"
-              viewBox="0 0 100 100"
-              fill="none"
+          {(demo || project.liveUrl) && (
+            <DemoTrigger
+              aria-label={demo ? "Tanıtımı Aç" : "Projeyi Canlı İncele"}
+              {...(demo
+                ? demoTriggerProps
+                : { href: project.liveUrl ?? undefined, target: "_blank", rel: "noopener noreferrer" })}
+              className={`absolute bottom-2.5 right-2.5 sm:bottom-6 sm:right-6 lg:bottom-9 lg:right-9 z-30 group flex items-center justify-center w-16 h-16 sm:w-24 sm:h-24 md:w-32 md:h-32 transition-transform duration-300 hover:scale-110 ${demo ? "rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dfc3a2]" : "focus:outline-none"}`}
             >
-              <defs>
-                <path
-                  id="circlePath"
-                  d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
-                />
-              </defs>
-              <text fill="#dfc3a2" fontFamily="monospace" fontSize="8.8" fontWeight="bold" letterSpacing="2.4">
-                <textPath href="#circlePath" startOffset="0%">
-                  {demo ? "• SCREENPOWERPRO • TANITIMI AÇ" : "• LIVE DEMO • VIEW MASTERPIECE ↗"}
-                </textPath>
-              </text>
-            </svg>
-
-            {/* Inner Core Button with Diagonal Arrow */}
-            <div className="absolute inset-0 m-auto w-7 h-7 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white text-black flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.3)] group-hover:bg-[#dfc3a2] transition-colors duration-300">
-              {demo ? <Play className="w-3.5 h-3.5 md:w-5 md:h-5" aria-hidden="true" /> : <svg
-                className="w-3.5 h-3.5 md:w-5 md:h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              {/* Outer Rotating SVG Text */}
+              <svg
+                aria-hidden="true"
+                className="w-full h-full animate-spin-slow origin-center"
+                viewBox="0 0 100 100"
                 fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                viewBox="0 0 24 24"
               >
-                <path d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>}
-            </div>
-          </DemoTrigger>
+                <defs>
+                  <path
+                    id="circlePath"
+                    d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
+                  />
+                </defs>
+                <text fill="#dfc3a2" fontFamily="monospace" fontSize="8.8" fontWeight="bold" letterSpacing="2.4">
+                  <textPath href="#circlePath" startOffset="0%">
+                    {demo ? "• SCREENPOWERPRO • TANITIMI AÇ" : "• LIVE DEMO • VIEW MASTERPIECE ↗"}
+                  </textPath>
+                </text>
+              </svg>
+
+              {/* Inner Core Button with Diagonal Arrow */}
+              <div className="absolute inset-0 m-auto w-7 h-7 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full bg-white text-black flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.3)] group-hover:bg-[#dfc3a2] transition-colors duration-300">
+                {demo ? <Play className="w-3.5 h-3.5 md:w-5 md:h-5" aria-hidden="true" /> : <svg
+                  className="w-3.5 h-3.5 md:w-5 md:h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>}
+              </div>
+            </DemoTrigger>
+          )}
         </div>
 
         {/* Footer Navigation Bar (NO prev/next buttons, scroll driven) */}
