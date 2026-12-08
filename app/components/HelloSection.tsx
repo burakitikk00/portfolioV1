@@ -86,15 +86,7 @@ export default function HelloSection() {
       id="hello"
       className="snap-section relative w-full max-w-[100vw] h-full min-h-screen flex flex-col items-center justify-center bg-[#050505] text-[#dfc3a2] bg-grain select-none overflow-hidden"
     >
-      {/* Top System Minimal Bar */}
-      <header className="absolute top-0 inset-x-0 h-14 sm:h-16 px-4 sm:px-6 md:px-12 flex items-center justify-between text-[11px] sm:text-xs tracking-widest uppercase text-[#dfc3a2]/40 z-20">
-        <div className="flex items-center space-x-2 sm:space-x-3">
-          <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.7)]"></span>
-          <span className="font-light tracking-wider text-[10px] sm:text-[11px] text-zinc-400">
-            Sistem Aktif · Portfolyo
-          </span>
-        </div>
-
+      <header className="absolute top-0 inset-x-0 h-14 sm:h-16 px-4 sm:px-6 md:px-12 flex items-center justify-end text-[11px] sm:text-xs tracking-widest uppercase text-[#dfc3a2]/40 z-20">
         <div className="flex items-center space-x-2.5 sm:space-x-3 pointer-events-auto">
           {/* Audio / Chime Toggle */}
           <button
@@ -140,11 +132,12 @@ export default function HelloSection() {
           key={animKey}
           className="w-full max-w-2xl hello-glow-container flex items-center justify-center"
         >
-          {/* Exact cursive Apple Macintosh ligature representation in vector strokes */}
           <svg
             className="w-full h-auto overflow-visible select-none pointer-events-none drop-shadow-sm"
             fill="none"
-            viewBox="0 0 680 320"
+            viewBox="32 0 600 292"
+            role="img"
+            aria-label="hello"
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
@@ -154,7 +147,7 @@ export default function HelloSection() {
                 <stop offset="100%" stopColor="#cfab85" />
               </linearGradient>
               <filter id="softGlow" width="140%" height="140%" x="-20%" y="-20%">
-                <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="1.5" />
+                <feGaussianBlur in="SourceGraphic" result="blur" stdDeviation="0.9" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
@@ -178,22 +171,25 @@ export default function HelloSection() {
                 C 285 168, 290 156, 280 152
                 C 264 146, 250 178, 252 205
                 C 255 233, 275 238, 305 236
-                C 330 234, 345 200, 362 145
-                C 378 95, 394 48, 408 55
-                C 418 62, 408 110, 392 178
-                C 382 222, 382 238, 404 238
-                C 426 238, 444 198, 460 148
-                C 478 92, 492 46, 508 55
-                C 518 64, 506 112, 492 180
-                C 482 226, 482 238, 506 238
-                C 530 238, 552 215, 570 186
-                C 586 160, 582 145, 560 146
-                C 534 148, 524 184, 528 210
-                C 532 232, 556 238, 580 232
-                C 604 224, 626 198, 642 186
+                C 324 235, 330 211, 344 158
+                C 357 109, 366 54, 373 54
+                C 380 54, 367 100, 352 155
+                C 337 211, 327 238, 351 238
+                C 383 238, 404 211, 418 158
+                C 431 109, 440 54, 447 54
+                C 454 54, 441 100, 426 155
+                C 411 211, 401 238, 425 238
+                C 443 238, 453 223, 459 201
+                C 467 171, 486 147, 511 147
+                C 533 147, 541 164, 534 190
+                C 527 217, 508 238, 484 238
+                C 462 238, 453 223, 459 201
+                C 467 171, 486 147, 511 147
+                C 535 147, 557 172, 577 153
               "
               filter="url(#softGlow)"
               id="hello-path"
+              pathLength="1"
               stroke="url(#warmAppleGold)"
               strokeLinecap="round"
               strokeLinejoin="round"

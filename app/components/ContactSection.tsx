@@ -455,10 +455,6 @@ export default function ContactSection() {
                     Seçimlerinize Göre Dinamik Mesaj
                   </h3>
                 </div>
-                <div className="inline-flex items-center gap-2 self-start sm:self-center px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-xs font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                  <span>Canlı Senkronize</span>
-                </div>
               </div>
 
               {/* 1. Hizmet Kapsamı Seçimi */}

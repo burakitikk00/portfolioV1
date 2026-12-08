@@ -90,13 +90,6 @@ export default function CreativeDevHero() {
           </h1>
 
           <div className="relative flex items-center justify-center -mt-1 sm:-mt-[1vw]">
-            <motion.span
-              initial={{ scale: 0, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.35, type: "spring", stiffness: 400, damping: 20 }}
-              className="hidden sm:inline-block w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-[#111111] mr-3 sm:mr-4 mb-1.5"
-            />
             <span
               className="font-hero text-[clamp(3rem,12.5vw,4.8rem)] sm:text-[clamp(3.8rem,10vw,6.5rem)] md:text-[clamp(4.5rem,8vw,8rem)] font-black uppercase text-[#111111] leading-[0.88] tracking-normal whitespace-nowrap"
               style={{ transform: "scaleY(1.16)", transformOrigin: "center" }}
